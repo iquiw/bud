@@ -1,4 +1,5 @@
-import test from 'ava';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
 
 import Day from '../lib/day.js';
 import { Burndown, Issue } from '../lib/burndown.js';
@@ -15,7 +16,7 @@ function day(y, m, d) {
  *           1  2  3  4
  *  5  6  7  8  9 10 11
  */
-test('Burndown', t => {
+test('Burndown', () => {
   let issues = [
     Issue.closed(day(2017, 10, 29), day(2017, 10, 31)),
     Issue.closed(day(2017, 10, 30), day(2017, 11, 6)),
@@ -27,13 +28,13 @@ test('Burndown', t => {
   let { downs, ups, velocityTotal, velocityClose }
       = burndown.burndown(day(2017, 10, 30), day(2017, 11, 10));
 
-  t.deepEqual(downs, [3, 2, 3, 4, 3, 2, 2, 2, 2, 2]);
-  t.deepEqual(ups, [0, 1, 1, 1, 2, 3, 3, 3, 3, 3]);
-  t.is(velocityTotal, - 1 / 9);
-  t.is(velocityClose, - 3 / 9);
+  assert.deepStrictEqual(downs, [3, 2, 3, 4, 3, 2, 2, 2, 2, 2]);
+  assert.deepStrictEqual(ups, [0, 1, 1, 1, 2, 3, 3, 3, 3, 3]);
+  assert.strictEqual(velocityTotal, - 1 / 9);
+  assert.strictEqual(velocityClose, - 3 / 9);
 });
 
-test('All open', t => {
+test('All open', () => {
   let issues = [
     Issue.opened(day(2017, 10, 29)),
     Issue.opened(day(2017, 10, 30)),
@@ -44,13 +45,13 @@ test('All open', t => {
   let { downs, ups, velocityTotal, velocityClose }
       = burndown.burndown(day(2017, 10, 30), day(2017, 11, 2));
 
-  t.deepEqual(downs, [2, 2, 3, 4]);
-  t.deepEqual(ups, [0, 0, 0, 0]);
-  t.is(velocityTotal, 2 / 3);
-  t.is(velocityClose, 0);
+  assert.deepStrictEqual(downs, [2, 2, 3, 4]);
+  assert.deepStrictEqual(ups, [0, 0, 0, 0]);
+  assert.strictEqual(velocityTotal, 2 / 3);
+  assert.strictEqual(velocityClose, 0);
 });
 
-test('All closed', t => {
+test('All closed', () => {
   let issues = [
     Issue.closed(day(2017, 10, 29), day(2017, 10, 31)),
     Issue.closed(day(2017, 10, 30), day(2017, 11, 2)),
@@ -61,13 +62,13 @@ test('All closed', t => {
   let { downs, ups, velocityTotal, velocityClose }
       = burndown.burndown(day(2017, 10, 30), day(2017, 11, 6));
 
-  t.deepEqual(downs, [2, 1, 2, 2, 1, 0]);
-  t.deepEqual(ups, [0, 1, 1, 2, 3, 4]);
-  t.is(velocityTotal, - 2 / 5);
-  t.is(velocityClose, - 4 / 5);
+  assert.deepStrictEqual(downs, [2, 1, 2, 2, 1, 0]);
+  assert.deepStrictEqual(ups, [0, 1, 1, 2, 3, 4]);
+  assert.strictEqual(velocityTotal, - 2 / 5);
+  assert.strictEqual(velocityClose, - 4 / 5);
 });
 
-test('All closed before end date', t => {
+test('All closed before end date', () => {
   let issues = [
     Issue.closed(day(2017, 10, 29), day(2017, 10, 31)),
     Issue.closed(day(2017, 10, 30), day(2017, 11, 6)),
@@ -79,13 +80,13 @@ test('All closed before end date', t => {
   let { downs, ups, velocityTotal, velocityClose }
       = burndown.burndown(day(2017, 10, 30), day(2017, 11, 10));
 
-  t.deepEqual(downs, [3, 2, 3, 4, 1, 0, 0, 0, 0, 0]);
-  t.deepEqual(ups,   [0, 1, 1, 1, 4, 5, 5, 5, 5, 5]);
-  t.is(velocityTotal, - 3 / 5);
-  t.is(velocityClose, - 5 / 5);
+  assert.deepStrictEqual(downs, [3, 2, 3, 4, 1, 0, 0, 0, 0, 0]);
+  assert.deepStrictEqual(ups,   [0, 1, 1, 1, 4, 5, 5, 5, 5, 5]);
+  assert.strictEqual(velocityTotal, - 3 / 5);
+  assert.strictEqual(velocityClose, - 5 / 5);
 });
 
-test('Disable skipWeekend option', t => {
+test('Disable skipWeekend option', () => {
   let issues = [
     Issue.closed(day(2017, 10, 29), day(2017, 10, 31)),
     Issue.closed(day(2017, 10, 30), day(2017, 11, 6)),
@@ -96,13 +97,13 @@ test('Disable skipWeekend option', t => {
   let { downs, ups, velocityTotal, velocityClose }
       = burndown.burndown(day(2017, 10, 30), day(2017, 11, 10));
 
-  t.deepEqual(downs, [2, 1, 2, 3, 3, 3, 3, 2, 2, 2, 2, 2]);
-  t.deepEqual(ups, [0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
-  t.is(velocityTotal, 0);
-  t.is(velocityClose, - 2 / 11);
+  assert.deepStrictEqual(downs, [2, 1, 2, 3, 3, 3, 3, 2, 2, 2, 2, 2]);
+  assert.deepStrictEqual(ups, [0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
+  assert.strictEqual(velocityTotal, 0);
+  assert.strictEqual(velocityClose, - 2 / 11);
 });
 
-test('Specify skippedDays option', t => {
+test('Specify skippedDays option', () => {
   let issues = [
     Issue.closed(day(2017, 10, 29), day(2017, 10, 31)),
     Issue.closed(day(2017, 10, 30), day(2017, 11, 6)),
@@ -116,13 +117,13 @@ test('Specify skippedDays option', t => {
   let { downs, ups, velocityTotal, velocityClose }
       = burndown.burndown(day(2017, 10, 30), day(2017, 11, 10));
 
-  t.deepEqual(downs, [2, 2, 3, 3, 2, 2, 2, 2]);
-  t.deepEqual(ups, [0, 1, 1, 1, 2, 2, 2, 2]);
-  t.is(velocityTotal, 0);
-  t.is(velocityClose, - 2 / 7);
+  assert.deepStrictEqual(downs, [2, 2, 3, 3, 2, 2, 2, 2]);
+  assert.deepStrictEqual(ups, [0, 1, 1, 1, 2, 2, 2, 2]);
+  assert.strictEqual(velocityTotal, 0);
+  assert.strictEqual(velocityClose, - 2 / 7);
 });
 
-test('Specify skippedDays option with skipWeekend disabled', t => {
+test('Specify skippedDays option with skipWeekend disabled', () => {
   let issues = [
     Issue.closed(day(2017, 10, 29), day(2017, 10, 31)),
     Issue.closed(day(2017, 10, 30), day(2017, 11, 6)),
@@ -137,10 +138,10 @@ test('Specify skippedDays option with skipWeekend disabled', t => {
   let { downs, ups, velocityTotal, velocityClose }
       = burndown.burndown(day(2017, 10, 30), day(2017, 11, 10));
 
-  t.deepEqual(downs, [2, 2, 3, 3, 3, 2, 2, 2, 2]);
-  t.deepEqual(ups, [0, 1, 1, 1, 1, 2, 2, 2, 2]);
-  t.is(velocityTotal, 0);
-  t.is(velocityClose, - 2 / 8);
+  assert.deepStrictEqual(downs, [2, 2, 3, 3, 3, 2, 2, 2, 2]);
+  assert.deepStrictEqual(ups, [0, 1, 1, 1, 1, 2, 2, 2, 2]);
+  assert.strictEqual(velocityTotal, 0);
+  assert.strictEqual(velocityClose, - 2 / 8);
 });
 
 /*
@@ -150,7 +151,7 @@ test('Specify skippedDays option with skipWeekend disabled', t => {
  * 22 23 24 25 26 27 28
  *    ^
  */
-test('Holidays skipped by skipHoliday', t => {
+test('Holidays skipped by skipHoliday', () => {
   let issues = [
     Issue.closed(day(2019, 9, 15), day(2019, 9, 15)),
     Issue.closed(day(2019, 9, 15), day(2019, 9, 18)),
@@ -163,8 +164,8 @@ test('Holidays skipped by skipHoliday', t => {
   let { downs, ups, velocityTotal, velocityClose }
       = burndown.burndown(day(2019, 9, 15), day(2019, 9, 18));
 
-  t.deepEqual(downs, [1, 3, 2]);
-  t.deepEqual(ups, [1, 1, 2]);
-  t.is(velocityTotal, 1 / 2);
-  t.is(velocityClose, - 1 / 2);
+  assert.deepStrictEqual(downs, [1, 3, 2]);
+  assert.deepStrictEqual(ups, [1, 1, 2]);
+  assert.strictEqual(velocityTotal, 1 / 2);
+  assert.strictEqual(velocityClose, - 1 / 2);
 });
